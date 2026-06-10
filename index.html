@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+    <title>অনু | মনের ভেতরটা</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f9f3ea 0%, #ede2d4 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Serif Bengali', 'Noto Sans Bengali', sans-serif;
+            color: #2a241f;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            margin: 0;
+        }
+
+        /* main container – mobile first, comfortable width */
+        .app-container {
+            width: 100%;
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        /* card – softer, spacious yet compact on mobile */
+        .card {
+            background: rgba(255, 252, 246, 0.98);
+            border-radius: 40px 28px 48px 28px;
+            box-shadow: 0 20px 35px -16px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.02);
+            padding: 1.5rem 1.25rem;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(185, 155, 115, 0.2);
+            backdrop-filter: blur(0px); /* better performance on mobile */
+        }
+
+        /* page transitions */
+        .page {
+            transition: opacity 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1), transform 0.3s ease;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .page.hidden-page {
+            display: none;
+        }
+
+        /* buttons — large touch zones (min 48px) */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #e7ddd0;
+            border: none;
+            padding: 12px 28px;
+            min-height: 48px;
+            font-size: 1rem;
+            font-weight: 500;
+            font-family: inherit;
+            color: #3f2e21;
+            border-radius: 80px;
+            cursor: pointer;
+            transition: 0.2s;
+            letter-spacing: 0.2px;
+            touch-action: manipulation;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: #cfba97;
+            color: #2a211b;
+            box-shadow: 0 4px 10px rgba(85, 60, 35, 0.1);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.97);
+            background: #c0a880;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        /* secondary / outline button for back bottom */
+        .btn-secondary {
+            background: #f0e7df;
+            border: 1px solid #d9caba;
+            color: #5e4a36;
+            box-shadow: none;
+        }
+
+        .btn-secondary:active {
+            background: #e3d7cb;
+            transform: scale(0.97);
+        }
+
+        /* back navigation link style (top) */
+        .back-nav {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: transparent;
+            border: none;
+            font-size: 0.9rem;
+            font-weight: 480;
+            color: #8b735a;
+            cursor: pointer;
+            padding: 12px 8px 12px 4px;
+            margin-bottom: 12px;
+            transition: 0.2s;
+            border-radius: 40px;
+            touch-action: manipulation;
+        }
+
+        .back-nav:active {
+            color: #4d3927;
+            background: rgba(165, 130, 90, 0.08);
+            transform: translateX(-2px);
+        }
+
+        /* first page layout: centered content */
+        .first-page-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 400px;
+            text-align: center;
+            gap: 24px;
+            padding: 8px 0;
+        }
+
+        .click-hint {
+            font-size: 1.4rem;
+            font-weight: 450;
+            letter-spacing: -0.2px;
+            color: #7b6248;
+            background: rgba(205, 175, 135, 0.15);
+            padding: 10px 24px;
+            border-radius: 70px;
+            font-family: inherit;
+            backdrop-filter: blur(2px);
+        }
+
+        .next-btn-large {
+            padding: 14px 40px;
+            font-size: 1.1rem;
+            min-width: 180px;
+            font-weight: 510;
+        }
+
+        .footnote-light {
+            font-size: 0.7rem;
+            color: #b69a7a;
+            letter-spacing: 0.3px;
+        }
+
+        /* letter container — optimized for reading */
+        .letter-container {
+            max-height: 62vh;
+            overflow-y: auto;
+            padding-right: 6px;
+            margin-top: 8px;
+            scrollbar-width: thin;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .letter-text {
+            font-family: 'Noto Serif Bengali', 'Noto Sans Bengali', 'Times New Roman', Georgia, serif;
+            font-size: 1rem;
+            line-height: 1.75;
+            color: #2c241e;
+            white-space: pre-wrap;
+            word-break: break-word;
+            text-rendering: optimizeLegibility;
+        }
+
+        .letter-text p {
+            margin-bottom: 1.2rem;
+        }
+
+        /* custom scroll for modern mobile */
+        .letter-container::-webkit-scrollbar {
+            width: 4px;
+        }
+        .letter-container::-webkit-scrollbar-track {
+            background: #e6dbcf;
+            border-radius: 10px;
+        }
+        .letter-container::-webkit-scrollbar-thumb {
+            background: #bc9f7c;
+            border-radius: 10px;
+        }
+
+        /* button group at bottom of letter */
+        .button-group {
+            margin-top: 24px;
+            display: flex;
+            justify-content: flex-start;
+        }
+
+        /* mobile fine-tuning */
+        @media (max-width: 560px) {
+            body {
+                padding: 12px;
+            }
+            .card {
+                padding: 1.25rem 1rem;
+                border-radius: 36px 24px 44px 24px;
+            }
+            .click-hint {
+                font-size: 1.2rem;
+                padding: 6px 20px;
+            }
+            .btn {
+                padding: 10px 24px;
+                font-size: 0.9rem;
+                min-height: 44px;
+            }
+            .next-btn-large {
+                font-size: 1rem;
+                padding: 12px 32px;
+            }
+            .letter-text {
+                font-size: 0.95rem;
+                line-height: 1.7;
+            }
+            .back-nav {
+                font-size: 0.85rem;
+                padding: 10px 6px 10px 2px;
+                margin-bottom: 8px;
+            }
+            .first-page-center {
+                min-height: 360px;
+                gap: 20px;
+            }
+            .letter-container {
+                max-height: 58vh;
+            }
+            .footnote-light {
+                font-size: 0.65rem;
+            }
+        }
+
+        /* extra small devices (≤380px) */
+        @media (max-width: 400px) {
+            .letter-text {
+                font-size: 0.9rem;
+                line-height: 1.68;
+            }
+            .card {
+                padding: 1rem 0.9rem;
+            }
+            .btn-primary, .btn-secondary {
+                padding: 9px 20px;
+            }
+            .click-hint {
+                font-size: 1.1rem;
+            }
+        }
+
+        /* landscape mode small height adjustment */
+        @media (max-height: 600px) and (orientation: landscape) {
+            .letter-container {
+                max-height: 48vh;
+            }
+            .first-page-center {
+                min-height: 280px;
+            }
+            .card {
+                padding: 1rem;
+            }
+        }
+
+        /* animation for page appearance */
+        .page:not(.hidden-page) {
+            animation: gentleFade 0.4s ease-out;
+        }
+
+        @keyframes gentleFade {
+            0% {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* improve readability for long lines */
+        .letter-text br {
+            display: block;
+            content: "";
+            margin: 0.3rem 0;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <!-- PAGE 1: entry with gentle invitation -->
+    <div id="page1" class="page card">
+        <div class="first-page-center">
+            <div class="click-hint">✨ তোমার জন্য ✨</div>
+            <button id="goToLetterBtn" class="btn btn-primary next-btn-large">একটু ভেতরে</button>
+            <div class="footnote-light">শুধু কিছু অনুভূতি, পড়তে পারো যখন মন চায়</div>
+        </div>
+        <div class="footnote-light" style="margin-top: 16px; text-align: center;">
+            কোনো তাড়া নেই, কোনো চাপ নয়
+        </div>
+    </div>
+
+    <!-- PAGE 2: the letter — সম্পূর্ণ, অপরিবর্তিত, মোবাইলের জন্য সহজে পড়ার ব্যবস্থা -->
+    <div id="page2" class="page hidden-page card">
+        <button id="backToFirstPage" class="back-nav" aria-label="প্রথম পৃষ্ঠায় ফিরুন">← প্রথম পাতায় ফিরুন</button>
+        <div class="letter-container">
+            <div class="letter-text">
+Anu,
+Aaj ekta kotha bolte ichha korchilo. Kono expectation niye na kono pressure dewar jonno na… Sudhu amar moner kichu kotha toke janate chai….
+Tui amake onekbar bolechis je age career ta thik hok  amra nijeder paye darai tarpor jodi sob thik thake tahole sob hobe…. Aar sotti bolte ami tor ei kothata bujhi. Amar o mone hoy career khub important. Tokeo nijer sopno puron korte hobe amakeo korte hobe….. Ami kokhono chaini je tui amar jonno tor future niye compromise korish…. Borong sobsomoy chai tui bhalo kor, onek dur ja, ar nijer sopnogulo puron kor…
+Kintu majhe majhe ekta kotha mathay ghurte thake…..
+Ar to matro 2 bochor….
+Tarpor college ses hoye jabe…. Hoyto tui ekta state e chakri pabi ar ami arekta state e….  tor notun office hobe, notun bondhu hobe, notun golpo hobe….. Amar o hobe... Eta khub sabhabik… aar howar e kotha….
+Kintu tokhon majhe majhe nijeke ekta proshno kori...
+Jodi sob thik thake tahole amra sei "sob thik thaka" ta bojhbo ki kore?
+Ekhon to amader hate somoy ache. Dekha howar sujog ache…. Kotha bolar sujog ache. Ekjon arekjonke aro bhalo kore bojhar sujog ache. Ekhon jodi ami kichu vul thik korte chai setar sujog ache... Ekhon jodi amra abar bhalo friend hote chai setar o sujog ache.
+Kintu 2 bochor por?
+Jokhon tui ek jaygay thakbi aar ami arek jaygay? 
+Tokhon ami ki kore toke bojhabo je ami bodle gechi?
+Ki kore bojhabo je amra abar bhalo friend hote perechi?
+Ki kore bojhabo je amader moddhe jhamelagulo ar ager moto nei?
+Ki kore bojhabo je amra eksathe bhalo thakte pari?
+Ami ei kothagulo bhabi bolei hoyto majhe majhe bhoi pai….
+Bhoita distance niye na….
+Bhoita notun bondhu niye na….
+Bhoita ei niyeo na je tui jibone egiye jabi...
+Borong ami chai tui jibone onek dur ja….
+Bhoita sudhu ektai.....
+Jodi sobkichu thik thakar poreo amra hariye jai?
+Jodi somoytai hariye jai?
+Tui hoyto mone korte parish je ami beshi bhabchi. Hote pare. Kintu ami jeta feel kori seta toke lukiye rakhte chaini….
+Ami toke kono relationship e jete bolchi na. Kono promise chaichi na. Kono decision nite bolchi na. Ami sudhu amar moner bhoyta share korchi….
+Karor proti eto care na thakle hoyto ei bhoytao thakto na….
+Ekta kobita likhechi...
+সময় হয়তো একদিন বদলে দেবে ঠিকানা,
+তুই থাকবি এক প্রান্তে, আমি অন্য সীমানা।
+নতুন শহর ডাকবে, নতুন হবে গল্পখানা,
+তবু তোর জন্য রয়ে যাবে মনের জানালা।
+দেখা হয়তো কমবে, কমবে কথা বলা,
+তবু তোকে ভেবে কেটে যাবে অনেক বেলা।
+ব্যস্ততার ভিড়ে হারাবে দিনের হিসাব,
+তবু তোর স্মৃতিগুলো থাকবে অমূল্য জবাব।
+পথ যদি আলাদা হয়, বাড়ুক না দূরত্ব,
+তবু তোকে নিয়ে থাকবে মনের নীরব গুরুত্ব।
+হয়তো সব স্বপ্ন একদিন হবে না পূরণ,
+তবু তোর জন্য থাকবে আমার ভালোবাসার স্মরণ।
+কারণ কিছু মানুষ শুধু মানুষ হয়ে থাকে না,
+তারা ধীরে ধীরে হয়ে যায় বেঁচে থাকার প্রার্থনা।
+তাই সময় যেদিকেই নিয়ে যাক না কেন,
+তুই ভালো থাকিস—এই চাওয়াটা বদলাবে না কোনোদিনও
+Tui mone korbi hoyto ami abar oi ek kotha niye boshe gechi…. Kintu sotti bolchi amar bhoyta breakup niye na… Amar bhoyta holo somoy niye…
+Karon amar mone hoy amader hate ekhon je somoyta ache setai sobcheye dami….
+Ekhon jodi amra bhalo friend hote pari, ekjon arekjonke bujhte pari, bhalo thakte pari, tahole hoyto future e jekhanei thaki na keno sei bondhonta thakbe….
+Kintu majhe majhe mone hoy jodi sei sujogtai hariye jai?
+Ami ageo bolechilam amar jibone koyekta shopno ache….
+Tar moddhe ekta shopno sobsomoy eki chilo “tor sathe thaka”…
+Kono specific relation er name na….
+Sudhu tor sathe jibon er poth ta cholte para...
+Jani na future ki niye asbe….. Jani na du bochor por amader jibon kothay niye jabe…. Kintu etuku jani je ami ekhono chai amader moddhe sobkichu bhalo hok….
+Ami ekhono chai tui hashish….
+Ami ekhono chai tui bhalo thakish…..
+Ami ekhono chai jiboner prottekta sundor jinis tui peye jas...
+Ami ekhono chai amader moddhe sei trust ta firey asuk…
+Ami ekhono chai ekdin pichhone takiye amra dujonei boli..
+"Bhalo hoyechilo je amra hal chere di ni."
+Hoyto ami bhul o hote pari... Hoyto beshi bhabchi….
+Kintu ei kothagulo amar moner moddhe chilo bole toke bollam….
+Karon tui ekbar amake bolechilis…sob thik thakle ekdin sob hobe….
+Ami sudhu majhe majhe bhabi…sei din ta ashar age jeno amra somoytake hariye na feli….Karon ekhon 2 year college… tarpor chakri tui onno jaygay ami onno jaygay somoy ar besi nei…amar haate…
+Ar kichu na….
+Bhalo thakis….. 
+Nijer kheyal rakhis….
+Aar jodi konodin amar ei kothagulo pore hashi pay… tahole hashish….Jodi raag hoy tahole raag koris …. Feelings take lukiye nijer modhhe chepe sojjho koris na…
+Kintu etuku janbi je ei kothagulo lekhar pichhone kono pressure chilo na…kono demand chilo na….
+Sudhu ekta manusher moner sotti kotha chilo...
+Je aaj o toke onekta jayga diye rekheche nijer moner moddhe….
+----Pratik(Pra)…..
+            </div>
+        </div>
+        <div class="button-group">
+            <button id="backToFirstFromLetter" class="btn btn-secondary">◀ প্রথম পৃষ্ঠা</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // DOM elements
+        const page1 = document.getElementById('page1');
+        const page2 = document.getElementById('page2');
+        const goBtn = document.getElementById('goToLetterBtn');
+        const backTopBtn = document.getElementById('backToFirstPage');
+        const backBottomBtn = document.getElementById('backToFirstFromLetter');
+
+        // helper: show page with smooth reset of scroll position if needed
+        function showPage(pageNumber) {
+            // hide both
+            page1.classList.add('hidden-page');
+            page2.classList.add('hidden-page');
+            
+            if (pageNumber === 1) {
+                page1.classList.remove('hidden-page');
+                // optional: reset scroll position of letter container when going back to page1
+                // no scroll reset needed for page1
+            } 
+            if (pageNumber === 2) {
+                page2.classList.remove('hidden-page');
+                // reset letter scroll to top when opening letter for better UX
+                const letterContainer = document.querySelector('#page2 .letter-container');
+                if (letterContainer) {
+                    letterContainer.scrollTop = 0;
+                }
+            }
+        }
+
+        // event listeners with touch/mouse support
+        if (goBtn) goBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            showPage(2);
+        });
+        if (backTopBtn) backTopBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            showPage(1);
+        });
+        if (backBottomBtn) backBottomBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            showPage(1);
+        });
+
+        // additional accessibility: ensure that first page is shown initially
+        showPage(1);
+
+        // optional: use keyboard for back? not needed but nice for debugging
+        // for better mobile: disable context menu on buttons? not necessary
+        // also ensure no ghost clicks
+        const allButtons = document.querySelectorAll('.btn, .back-nav');
+        allButtons.forEach(btn => {
+            btn.addEventListener('touchstart', function(e) {
+                // just to improve active feedback, no default interference
+            }, { passive: true });
+        });
+    })();
+</script>
+</body>
+</html>
